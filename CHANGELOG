@@ -39,3 +39,21 @@ v1.1.0:
           * startDida()
           * stopDida()
         5、自定义类型
+v1.2.0:
+    date:2026-12-10
+    changes:
+      - 修复bug
+        1、补间时长为0或负数时不生效，事件和滴答轮询会卡在中间状态
+        2、容器尺寸为0、模板里出现未注册元素、必填属性缺失时抛出异常，会中断整页绘制
+        3、补间过程中修改容器尺寸，动画结束会回跳到旧尺寸的坐标
+        4、stopDida后立刻startDida会出现两个循环并行绘制
+        5、未传data时setData报错，setData/startDida/stopDida的返回值与类型声明不一致
+      - 优化改造
+        1、拆分绘制与状态提交，单个元素绘制出错不再影响整帧
+        2、补间函数提前计算、颜色解析加缓存，减少逐帧开销
+      - 新增功能
+        1、destroy()：停止动画、解绑事件、移除画布
+        2、模板key：列表增删/排序时补间保持连续
+        3、事件回调补充$index、$value、key
+        4、option新增onError、region、scale
+        5、构建产物拆成UMD和ESM两份，包入口按import/require自动分流

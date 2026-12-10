@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>time ≤ 0 后的状态</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>time ≤ 0 后的状态</h1>
+    <p class="tip">回归：1.1.0 走 <code>time &lt;= 0</code> 分支时只调 <code>deepback(1)</code>，不提交 render/events，也不恢复 needDida，导致之后事件和滴答轮询都冻住。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var clicked = 0
+        var ticks = 0
+
+        Canvas.defineElement("tick", function () {
+            ticks++
+        }, {})
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                template: [
+                    {
+                        name: "rect",
+                        attr: { type: "fill", x: 0, y: 0, width: 200, height: 200 },
+                        config: { fillStyle: "red" },
+                        event: {
+                            click: function () {
+                                clicked++
+                            }
+                        }
+                    },
+                    { name: "tick" }
+                ]
+            })
+
+            canvas.setData({})
+
+            setTimeout(function () {
+                var p = T.pixel(root, 50, 50)
+                T.ok("time: 0 已画到终态", p[0] > 200 && p[3] > 200, p)
+
+                T.click(root, 100, 100)
+
+                setTimeout(function () {
+                    T.ok("time: 0 之后元素事件仍可用", clicked === 1, clicked)
+
+                    canvas.startDida(100)
+
+                    setTimeout(function () {
+                        var q = T.pixel(root, 50, 50)
+                        T.ok("startDida 后画面仍被重绘", q[0] > 200 && q[3] > 200, q)
+                        T.ok("滴答轮询在继续", ticks > 1, ticks)
+                    }, 400)
+                }, 100)
+            }, 100)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

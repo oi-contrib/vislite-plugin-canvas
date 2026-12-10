@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>data 可选</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>data 可选</h1>
+    <p class="tip">回归：文档写 <code>data</code> 可选，但 1.1.0 不传时 <code>setData()</code> 会抛 <code>Cannot set properties of undefined</code>。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="root2" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var root2 = document.getElementById("root2")
+
+        var template = [{
+            name: "rect",
+            attr: { type: "fill", x: 0, y: 0, width: 100, height: 100 },
+            config: { fillStyle: "red" }
+        }]
+
+        try {
+            var canvas = new Canvas({ el: root, time: 0, template: template })
+            T.ok("不传 data 时默认 {}", !!canvas.data && typeof canvas.data === "object", canvas.data)
+            T.ok("setData 不报错并返回实例", canvas.setData({ x: 1 }) === canvas)
+
+            setTimeout(function () {
+                var p = T.pixel(root, 50, 50)
+                T.ok("不传 data 也能正常绘制", p[0] > 200 && p[3] > 200, p)
+            }, 100)
+
+            var canvas2 = new Canvas({ el: root2, time: 0, data: null, template: template })
+            T.ok("data: null 时也回退为 {}", !!canvas2.data && typeof canvas2.data === "object", canvas2.data)
+            T.ok("data: null 时 setData 安全", canvas2.setData({ x: 1 }) === canvas2)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

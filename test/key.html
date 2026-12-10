@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>key 与重复 key</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>key 与重复 key</h1>
+    <p class="tip">新增：<code>key</code> 用稳定身份替换 for 序号，列表增删/排序时补间不会“换人”；同一模板项里 key 重复会上报 DUPLICATE_KEY。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="root2" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var root2 = document.getElementById("root2")
+        var got = []
+        var codes = []
+        var duplicateCodes = []
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                data: {
+                    list: [{ id: "a" }, { id: "b" }]
+                },
+                onError: function (error) {
+                    codes.push(error.code)
+                },
+                template: [{
+                    name: "rect",
+                    for: function (_this) {
+                        return _this.data.list
+                    },
+                    key: function (_this) {
+                        return _this.$value.id
+                    },
+                    attr: { type: "fill", x: 0, y: 0, width: 200, height: 200 },
+                    config: { fillStyle: "red" },
+                    event: {
+                        click: function (event) {
+                            got.push({
+                                id: event.id,
+                                key: event.key,
+                                index: event.$index,
+                                value: event.$value
+                            })
+                        }
+                    }
+                }]
+            })
+
+            canvas.setData({})
+
+            setTimeout(function () {
+                T.ok("没有 key 相关错误", codes.length === 0, codes)
+
+                T.click(root, 60, 60)
+
+                setTimeout(function () {
+                    T.ok("事件 id 使用 key 而不是 for 序号", got[0] && got[0].id === "id-0#b", got[0] && got[0].id)
+                    T.ok("payload 带 key", got[0] && got[0].key === "b", got[0] && got[0].key)
+                    T.ok("payload 带 $index", got[0] && got[0].index === 1, got[0] && got[0].index)
+
+                    // 交换顺序后，最后一个元素应该是 a
+                    canvas.setData({ list: [{ id: "b" }, { id: "a" }] })
+                    got = []
+
+                    setTimeout(function () {
+                        T.click(root, 60, 60)
+
+                        setTimeout(function () {
+                            T.ok("排序后 payload 跟着 key 走", got[0] && got[0].key === "a", got[0] && got[0])
+                        }, 100)
+                    }, 100)
+                }, 100)
+            }, 120)
+
+            new Canvas({
+                el: root2,
+                time: 0,
+                onError: function (error) {
+                    duplicateCodes.push(error.code)
+                },
+                template: [{
+                    name: "rect",
+                    for: [1, 1],
+                    key: "same",
+                    attr: { type: "fill", x: 0, y: 0, width: 10, height: 10 },
+                    config: { fillStyle: "red" }
+                }]
+            }).setData({})
+
+            setTimeout(function () {
+                T.ok("重复 key 上报 DUPLICATE_KEY", duplicateCodes.indexOf("DUPLICATE_KEY") >= 0, duplicateCodes)
+            }, 120)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

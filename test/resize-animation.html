@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>补间中改变尺寸</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>补间中改变尺寸</h1>
+    <p class="tip">回归：1.1.0 在动画进行中 resize，旧动画的完成回调会把 resize 之前的目标态写回 render，配合滴答轮询就会画回旧坐标。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var ticks = 0
+
+        Canvas.defineElement("tick", function () {
+            ticks++
+        }, {})
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 200,
+                template: [
+                    {
+                        name: "rect",
+                        attr: {
+                            type: "fill",
+                            x: 0,
+                            y: 0,
+                            width: function (_this) {
+                                return _this.width / 2
+                            },
+                            height: 100
+                        },
+                        config: { fillStyle: "red" }
+                    },
+                    { name: "tick" }
+                ]
+            })
+
+            canvas.setData({})
+            canvas.startDida(100)
+
+            setTimeout(function () {
+                root.style.width = "400px"
+            }, 120)
+
+            setTimeout(function () {
+                if (canvas.width !== 400) {
+                    T.ok("ResizeObserver 未触发，跳过像素校验（请在真实浏览器打开本页）", true)
+                    return
+                }
+
+                T.ok("宽度已更新为 400", canvas.width === 400, canvas.width)
+
+                // 新尺寸下 rect 宽 200：x=150 应被覆盖，x=300 不应被覆盖
+                var inside = T.pixel(root, 150, 50)
+                var outside = T.pixel(root, 300, 50)
+
+                T.ok("补间结束后没有回跳旧坐标", inside[0] > 200 && inside[3] > 200, inside)
+                T.ok("超出新矩形范围仍为空", outside[3] < 10, outside)
+                T.ok("滴答轮询至少又画了一帧", ticks >= 2, ticks)
+            }, 900)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

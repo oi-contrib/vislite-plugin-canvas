@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>返回值与类型声明一致</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>返回值与类型声明一致</h1>
+    <p class="tip">回归：<code>types/index.d.ts</code> 声明 <code>setData/startDida/stopDida</code> 返回 <code>this</code>，1.1.0 实际返回 undefined。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        try {
+            var canvas = new Canvas({
+                el: document.getElementById("root"),
+                time: 0,
+                template: [{
+                    name: "rect",
+                    attr: { type: "fill", x: 0, y: 0, width: 100, height: 100 },
+                    config: { fillStyle: "red" }
+                }]
+            })
+
+            T.ok("setData 返回实例", canvas.setData({}) === canvas)
+            T.ok("startDida 返回实例", canvas.startDida(100) === canvas)
+            T.ok("stopDida 返回实例", canvas.stopDida() === canvas)
+            T.ok("destroy 返回实例", canvas.destroy() === canvas)
+            T.ok("destroy 之后 setData 仍是安全空操作", canvas.setData({}) === canvas)
+        } catch (error) {
+            T.fail("构造/调用", error)
+        }
+    </script>
+</body>
+
+</html>

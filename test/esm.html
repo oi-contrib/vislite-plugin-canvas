@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ESM 引入</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>ESM 引入</h1>
+    <p class="tip">新增：<code>dist/canvas.esm.mjs</code> 原生 ESM 产物，可直接被浏览器或打包工具 import，不再只能依赖 <code>window.Canvas</code>。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script type="module">
+        import Canvas from "../dist/canvas.esm.mjs"
+
+        try {
+            T.ok("默认导出是构造函数", typeof Canvas === "function", typeof Canvas)
+            T.ok("没有污染 window.Canvas", typeof window.Canvas === "undefined", typeof window.Canvas)
+            T.ok("静态方法可用", typeof Canvas.defineElement === "function" && typeof Canvas.defineType === "function")
+
+            var root = document.getElementById("root")
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                template: [{
+                    name: "rect",
+                    attr: { type: "fill", x: 0, y: 0, width: 100, height: 100 },
+                    config: { fillStyle: "red" }
+                }]
+            })
+
+            T.ok("setData 返回实例", canvas.setData({}) === canvas)
+
+            setTimeout(function () {
+                var p = T.pixel(root, 50, 50)
+                T.ok("ESM 产物绘制正常", p[0] > 200 && p[3] > 200, p)
+            }, 120)
+        } catch (error) {
+            T.fail("ESM 引入/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

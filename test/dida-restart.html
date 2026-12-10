@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>stopDida 后立刻 startDida</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>stopDida 后立刻 startDida</h1>
+    <p class="tip">回归：1.1.0 里 <code>stopDida()</code> 只把标记置 false，旧循环的完成回调读到的又是新标记，于是旧循环 + 新循环并行绘制。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var ticks = 0
+        var base = 0
+
+        Canvas.defineElement("tick", function () {
+            ticks++
+        }, {})
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                template: [{ name: "tick" }]
+            })
+
+            canvas.setData({})
+            canvas.startDida(150)
+
+            setTimeout(function () {
+                T.ok("stopDida 返回实例", canvas.stopDida() === canvas)
+                T.ok("startDida 返回实例", canvas.startDida(150) === canvas)
+                base = ticks
+            }, 350)
+
+            setTimeout(function () {
+                var delta = ticks - base
+
+                // 单循环约每 150ms 画一帧；如果同一时间窗口里帧数翻倍，说明旧循环还在
+                if (delta === 0) {
+                    T.ok("rAF 未推进，跳过帧数校验（请在真实浏览器观察）", true)
+                } else {
+                    T.ok("重启后只有单循环在绘制", delta <= 8, { delta: delta, base: base, ticks: ticks })
+                }
+
+                canvas.stopDida()
+                base = ticks
+
+                setTimeout(function () {
+                    T.ok("stopDida 之后不再继续绘制", ticks - base <= 1, { base: base, ticks: ticks })
+                }, 400)
+            }, 1150)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

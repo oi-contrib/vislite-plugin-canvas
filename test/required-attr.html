@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>必填属性缺失</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>必填属性缺失</h1>
+    <p class="tip">回归：必填属性缺失时，1.1.0 直接 <code>return</code>，会静默丢弃该元素及其后所有兄弟/子元素。现在应该只跳过这个元素。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var codes = []
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                onError: function (error) {
+                    codes.push(error.code)
+                },
+                template: [
+                    // 缺 radius，应该只跳过它
+                    { name: "circle", attr: { type: "fill", cx: 20, cy: 20 } },
+                    {
+                        name: "rect",
+                        attr: { type: "fill", x: 0, y: 0, width: 100, height: 100 },
+                        config: { fillStyle: "red" }
+                    }
+                ]
+            })
+
+            canvas.setData({})
+
+            setTimeout(function () {
+                T.ok("上报 ATTR_REQUIRED", codes.indexOf("ATTR_REQUIRED") >= 0, codes)
+
+                var p = T.pixel(root, 50, 50)
+                T.ok("后面的兄弟元素照常绘制", p[0] > 200 && p[3] > 200, p)
+            }, 120)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

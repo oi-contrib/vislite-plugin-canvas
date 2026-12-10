@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>未注册元素</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>未注册元素</h1>
+    <p class="tip">回归：模板里出现未注册的 <code>name</code> 时，1.1.0 会在 oipage 全局 rAF 里抛 TypeError，导致整页动画永久停摆。现在应该只跳过该元素并上报错误。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var codes = []
+        var ticks = 0
+
+        Canvas.defineElement("tick", function () {
+            ticks++
+        }, {})
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                onError: function (error) {
+                    codes.push(error.code)
+                },
+                template: [
+                    { name: "not-exist" },
+                    {
+                        name: "rect",
+                        attr: { type: "fill", x: 0, y: 0, width: 100, height: 100 },
+                        config: { fillStyle: "red" }
+                    },
+                    { name: "tick" }
+                ]
+            })
+
+            canvas.setData({})
+
+            setTimeout(function () {
+                T.ok("未注册元素上报 ELEMENT_NOT_FOUND", codes.indexOf("ELEMENT_NOT_FOUND") >= 0, codes)
+
+                var p = T.pixel(root, 50, 50)
+                T.ok("兄弟元素照常绘制", p[0] > 200 && p[3] > 200, p)
+                T.ok("后续元素照常绘制", ticks === 1, ticks)
+
+                canvas.startDida(100)
+
+                setTimeout(function () {
+                    T.ok("动画没有被整页中断", ticks > 1, ticks)
+                }, 500)
+            }, 120)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

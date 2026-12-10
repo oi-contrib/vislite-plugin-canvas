@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@vislite/canvas · 数据驱动的画布</title>
+<meta name="description" content="@vislite/canvas 是一个更灵活好用的数据驱动画布：template 描述视图、data 驱动渲染，内置自动补间动画、精确事件命中、尺寸自适应与可扩展的元素体系。">
+<meta name="theme-color" content="#08090d" id="themeColor">
+<meta property="og:title" content="@vislite/canvas · 数据驱动的画布">
+<meta property="og:description" content="template 描述视图，data 驱动渲染。内置补间动画、事件命中、尺寸自适应与可扩展元素体系。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/logo.svg">
+<link rel="icon" type="image/svg+xml" href="images/logo-mark.svg">
+<link rel="apple-touch-icon" href="images/logo-mark.svg">
+
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/theme-light.css">
+<script src="assets/js/theme.js"></script>
+
+</head>
+<body>
+
+<div class="progress"><i id="progressbar"></i></div>
+<button class="nav-toggle" id="navToggle" aria-label="打开导航">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+<button class="theme-fab" data-theme-toggle data-theme-title type="button" aria-label="切换主题">
+  <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></svg>
+</button>
+<div class="scrim" id="scrim"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#top">
+    <span class="brand-mark">
+      <svg viewBox="0 0 32 32" role="img" aria-label="@vislite/canvas">
+        <defs>
+          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7d8cff"/>
+            <stop offset="0.5" stop-color="#3b50f0"/>
+            <stop offset="1" stop-color="#1731c9"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="32" height="32" rx="8" fill="url(#brandGrad)"/>
+        <rect x="3.6" y="3.6" width="24.8" height="24.8" rx="5.6" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1"/>
+        <polyline points="9,21.6 14.6,14.4 20,18.4 24.4,9.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92"/>
+        <circle cx="9" cy="21.6" r="1.4" fill="#ffffff" fill-opacity="0.85"/>
+        <circle cx="14.6" cy="14.4" r="1.4" fill="#ffffff" fill-opacity="0.85"/>
+        <circle cx="20" cy="18.4" r="1.4" fill="#ffffff" fill-opacity="0.85"/>
+        <circle cx="24.4" cy="9.6" r="2.4" fill="#ffffff"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <b>@vislite/canvas</b>
+      <span>Data-driven canvas</span>
+    </span>
+  </a>
+
+  <nav class="nav" id="nav">
+    <div class="nav-group">开始</div>
+    <a href="#top" data-nav="top"><span class="idx">00</span>概览</a>
+    <a href="#start" data-nav="start"><span class="idx">01</span>快速上手</a>
+
+    <div class="nav-group">核心机制</div>
+    <a href="#data" data-nav="data"><span class="idx">02</span>数据驱动</a>
+    <a href="#directive" data-nav="directive"><span class="idx">03</span>指令</a>
+    <a href="#event" data-nav="event"><span class="idx">04</span>事件</a>
+    <a href="#animate" data-nav="animate"><span class="idx">05</span>动画与补间</a>
+
+    <div class="nav-group">图形系统</div>
+    <a href="#shapes" data-nav="shapes"><span class="idx">06</span>内置图形</a>
+    <a href="#custom" data-nav="custom"><span class="idx">07</span>自定义图形</a>
+    <a href="#customType" data-nav="customType"><span class="idx">08</span>自定义类型</a>
+    <a href="#dida" data-nav="dida"><span class="idx">09</span>滴答轮询</a>
+
+    <div class="nav-group">参考</div>
+    <a href="#api" data-nav="api"><span class="idx">10</span>实例 API</a>
+  </nav>
+
+  <div class="side-foot">
+    <div class="ver"><span class="vtag">v1.2.0</span><span class="vmeta">MIT License</span></div>
+    <div class="side-links">
+      <a href="https://github.com/oi-contrib/vislite-plugin-canvas" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://gitee.com/oi-contrib/vislite-plugin-canvas" target="_blank" rel="noopener">Gitee</a>
+      <a href="https://www.npmjs.com/package/@vislite/canvas" target="_blank" rel="noopener">npm</a>
+    </div>
+    <button class="theme-toggle" data-theme-toggle data-theme-title type="button">
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></svg>
+      <span class="lbl" data-theme-label>深色主题</span>
+      <span class="sw" aria-hidden="true"><i></i></span>
+    </button>
+  </div>
+</aside>
+
+<main class="main" id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">vislite plugin · canvas</span>
+        <h1>数据驱动的画布<em>写一次模板，让数据自己动起来</em></h1>
+        <p class="lead">
+          用一棵 <b>template</b> 描述视图结构，用一份 <b>data</b> 驱动它渲染。
+          属性自动补间、事件精确命中、尺寸自动适配 —— 画布本该有的复杂度，这里都替你省掉。
+        </p>
+
+        <div class="install">
+          <span class="prompt">$</span>
+          <code id="installCmd">npm install --save @vislite/canvas</code>
+          <button data-copy="#installCmd">复制</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">
+            开始使用
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/oi-contrib/vislite-plugin-canvas" target="_blank" rel="noopener">
+            GitHub
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span class="pill mint">v1.2.0</span>
+          <span class="pill">MIT License</span>
+          <span class="pill">UMD + ESM · ≈ 30 KB</span>
+          <span class="pill">无框架依赖</span>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <div class="cv" id="heroCv"></div>
+        <div class="stage-ui top">
+          <span class="chip live"><i></i>live render</span>
+          <span class="chip">canvas 2d</span>
+        </div>
+        <div class="stage-ui bottom">
+          <span class="chain"><b>data</b><s>→</s><b>template</b><s>→</s><b>canvas</b></span>
+          <span class="chip">startDida()</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><b>1<i>份</i></b><span>数据，驱动整块画布</span></div>
+      <div class="metric"><b>4<i>种</i></b><span>内置图形 · arc / circle / rect / text</span></div>
+      <div class="metric"><b>3<i>个</i></b><span>事件 · click / dblclick / mousemove</span></div>
+      <div class="metric"><b>∞</b><span>自定义图形与补间类型</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 特性 ============ -->
+  <section class="sec" id="features-sec">
+    <div class="sec-head">
+      <span class="sec-num">WHY VISLITE/CANVAS</span>
+      <h2>把「写画布」变成「写数据」</h2>
+      <p>Canvas 本身只是像素。真正耗时的是坐标计算、状态迁移、命中检测与重绘时序 —— 这些重复劳动，交给它。</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></span>
+        <h3>数据即视图</h3>
+        <p><code>setData()</code> 改一次数据，整棵模板重新求值，画布自动重绘。</p>
+      </div>
+      <div class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg></span>
+        <h3>声明式模板</h3>
+        <p>数组结构的一棵树，配合 <code>for</code>、<code>if</code> 指令，所见即所得。</p>
+      </div>
+      <div class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 17c4-10 6 6 9-4s5 3 9-6"/></svg></span>
+        <h3>自动补间动画</h3>
+        <p><code>number</code> 与 <code>color</code> 属性内置插值，改数据即过渡，不必手写 tween。</p>
+      </div>
+      <div class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 12h4l2-5 3 12 2-7h5"/></svg></span>
+        <h3>精确事件命中</h3>
+        <p>区域级命中检测，回调直接给出 <code>id</code>、<code>x</code>、<code>y</code>。</p>
+      </div>
+      <div class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 21h11a3 3 0 0 0 3-3V7"/></svg></span>
+        <h3>尺寸自适应</h3>
+        <p><code>ResizeObserver</code> 监听容器，尺寸一变即重绘，并触发生命周期钩子。</p>
+      </div>
+      <div class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <h3>可扩展元素体系</h3>
+        <p><code>defineElement</code> 定义图形，<code>defineType</code> 定义补间规则。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 快速上手 ============ -->
+  <section class="sec" id="start">
+    <div class="sec-head">
+      <span class="sec-num">01 / GET STARTED</span>
+      <h2>三步，画出一个可交互的圆</h2>
+      <p>装好依赖、留一块容器、写一棵模板。下面这块画布是真实的，点它试试。</p>
+    </div>
+
+    <div class="split split-wide" style="margin-top:34px">
+      <div>
+        <div class="code">
+          <div class="code-head"><span class="lang">bash</span><span class="file">install</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>npm install --save @vislite/canvas</code></pre>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="lang">html</span><span class="file">index.html</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>&lt;div id="root" style="width:400px;height:400px"&gt;&lt;/div&gt;</code></pre>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">main.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>import Canvas from "@vislite/canvas"
+
+let canvas = new Canvas({
+    el: document.getElementById("root"),
+    data: { radius: 100 },
+    time: 200,                 // 动画时长，可选
+    template: [{
+        name: "circle",
+        attr: {
+            type: "fill",     // fill | stroke | full
+            cx: _this =&gt; _this.width / 2,
+            cy: _this =&gt; _this.height / 2,
+            radius: _this =&gt; _this.data.radius
+        },
+        config: {
+            fillStyle: "red"
+        },
+        event: {
+            click(event) {
+                this.setData({ radius: 200 })
+            }
+        }
+    }]
+})</code></pre>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">entry.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>// 默认入口：打包工具按 import / require 自动分流
+import Canvas from "@vislite/canvas"
+
+// 显式走 ESM（原生浏览器 / vite / rollup / webpack / esbuild）
+import Canvas from "@vislite/canvas/dist/canvas.esm.mjs"
+
+// 显式走 UMD（CommonJS / 老构建链）
+const Canvas = require("@vislite/canvas/dist/canvas.min.js")</code></pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="demo">
+          <div class="demo-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="label">demo · basic</span>
+            <span class="spacer"></span>
+            <span class="tag">live</span>
+          </div>
+          <div class="stage" style="--h:300px">
+            <div class="cv" id="demoBasic"></div>
+            <span class="hint">点击圆球 → setData({ radius })</span>
+          </div>
+          <div class="demo-foot">data.radius = <b id="basicRadius">100</b></div>
+        </div>
+
+        <div class="note tip">
+          <span class="k">TIP</span>
+          <div><code>config</code> 与 vislite 的 canvas 画笔配置完全一致：<code>fillStyle</code>、<code>strokeStyle</code>、<code>lineWidth</code>、<code>fontSize</code> … 都可以直接用。</div>
+        </div>
+
+        <div class="code">
+          <div class="code-head"><span class="lang">html</span><span class="file">cdn.html</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>&lt;!-- 不打包也行：UMD 版本直接挂到 window.Canvas --&gt;
+&lt;script src="https://unpkg.com/@vislite/canvas"&gt;&lt;/script&gt;
+
+&lt;script&gt;
+    // 建议固定版本：https://unpkg.com/@vislite/canvas@1.2.0
+    let canvas = new Canvas({
+        el: document.getElementById("root"),
+        template: [ ... ]
+    })
+&lt;/script&gt;
+
+&lt;!-- 也可以原生 ESM，不需要构建 --&gt;
+&lt;script type="module"&gt;
+    import Canvas from "https://unpkg.com/@vislite/canvas@1.2.0/dist/canvas.esm.mjs"
+&lt;/script&gt;</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 数据驱动 ============ -->
+  <section class="sec" id="data">
+    <div class="sec-head">
+      <span class="sec-num">02 / DATA DRIVEN</span>
+      <h2>一份 data，就是全部状态</h2>
+      <p>模板里的每个属性都可以写成函数，第一个参数是画布实例：<code>data</code>、<code>width</code>、<code>height</code>、<code>painter</code> 都在里面。数据一变，视图跟着变。</p>
+    </div>
+
+    <div class="demo" style="margin-top:34px">
+      <div class="demo-head">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="label">demo · bar chart</span>
+        <span class="spacer"></span>
+        <span class="tag">for</span>
+      </div>
+      <div class="stage" style="--h:320px;--h-sm:250px">
+        <div class="cv" id="demoData"></div>
+      </div>
+      <div class="controls">
+        <button class="ctl primary" id="btnRandom">随机数据</button>
+        <button class="ctl" id="btnReset">恢复初始</button>
+        <span class="ctl-range">time 700ms</span>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:24px">
+      <div class="code">
+        <div class="code-head"><span class="lang">js</span><span class="file">bars.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+        <pre><code>// 把「数据 → 坐标」的换算收进函数，模板保持清爽
+const barW = _this =&gt; (_this.width - 68) / _this.data.series.length
+const barH = _this =&gt; (_this.$value / 100) * (_this.height - 84)
+const COLORS = ["#7c8dff", "#5b73f5", "#c8d2ff"]
+
+let canvas = new Canvas({
+    el: document.getElementById("root"),
+    data: { series: [38, 62, 90, 54, 71, 45] },
+    time: 700,
+    template: [{
+        for: _this =&gt; _this.data.series,
+        name: "rect",
+        attr: {
+            type: "fill",
+            x: _this =&gt; 34 + _this.$index * barW(_this),
+            y: _this =&gt; _this.height - 34 - barH(_this),
+            width: _this =&gt; barW(_this) - 14,
+            height: _this =&gt; barH(_this)
+        },
+        config: {
+            fillStyle: _this =&gt; COLORS[_this.$index % 3],
+            rectRadius: [6, 6, 0, 0]
+        }
+    }]
+})
+
+// 只改数据，视图自己跟上
+canvas.setData({ series: [88, 24, 66, 92, 40, 58] })</code></pre>
+      </div>
+
+      <div class="table-wrap" style="margin-top:22px">
+        <table class="compact">
+          <thead><tr><th>作用域变量</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td><code>this.data</code></td><td>传入的数据，只读</td></tr>
+            <tr><td><code>this.width</code> / <code>height</code></td><td>当前画布尺寸，只读</td></tr>
+            <tr><td><code>this.painter</code></td><td>vislite 画笔</td></tr>
+            <tr><td><code>this.$value</code></td><td>for 当前条目值</td></tr>
+            <tr><td><code>this.$index</code></td><td>for 当前序号</td></tr>
+            <tr><td><code>this.$parent</code></td><td>父级作用域</td></tr>
+            <tr><td><code>this.setData()</code></td><td>更新数据并重绘</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin:14px">
+          <span class="k">PERF</span>
+          <div>同一轮里连续调用多次 <code>setData()</code> 会被合并成一次重绘；旧动画会先停下，新动画从当前值接续。</div>
+        </div>
+        <div class="note" style="margin:14px">
+          <span class="k">TIP</span>
+          <div>元素数量也由数据决定：往 <code>series</code> 里追加一项，画布就多画一根柱子，模板一个字都不用改。</div>
+        </div>
+        <div class="code" style="margin:22px 14px 14px">
+          <div class="code-head"><span class="lang">JS</span><span class="file">grow.js</span><span class="spacer"></span></div>
+          <pre><code>// 数据多一项，视图就多一个元素
+canvas.setData({
+    series: canvas.data.series.concat(76)
+})</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 指令 ============ -->
+  <section class="sec" id="directive">
+    <div class="sec-head">
+      <span class="sec-num">03 / DIRECTIVES</span>
+      <h2>for 与 if，两个指令足够</h2>
+      <p><code>for</code> 让一份模板渲染成一组元素，并注入 <code>$value</code> / <code>$index</code>；<code>if</code> 决定这个元素画不画。两者都接受函数，随数据实时求值。</p>
+    </div>
+
+    <div class="split split-wide" style="margin-top:34px">
+      <div>
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">directive.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>template: [{
+    for: _this =&gt; _this.data.values,   // 也可以直接传数组
+    if: _this =&gt; _this.data.onlyEven
+        ? _this.$index % 2 === 0
+        : true,                        // 条件渲染
+    name: "circle",
+    attr: {
+        type: "full",
+        cx: _this =&gt; _this.width / (_this.data.values.length + 1) * (_this.$index + 1),
+        cy: _this =&gt; _this.height / 2,
+        radius: _this =&gt; _this.$value / 2
+    },
+    children: [{
+        // 子元素可继续嵌套，用 $parent 访问上一层
+        name: "text",
+        attr: { text: _this =&gt; _this.$parent.$index }
+    }]
+}]</code></pre>
+        </div>
+        <div class="note">
+          <span class="k">SCOPE</span>
+          <div>带 <code>for</code> 的作用域会多出 <code>$value</code> 与 <code>$index</code>；嵌套时通过 <code>$parent</code> 逐层回溯。</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="demo">
+          <div class="demo-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="label">demo · for + if</span>
+            <span class="spacer"></span>
+            <span class="tag">live</span>
+          </div>
+          <div class="stage" style="--h:268px">
+            <div class="cv" id="demoDirective"></div>
+            <span class="hint">被 if 过滤掉的条目会直接留空</span>
+          </div>
+          <div class="controls">
+            <button class="ctl primary" id="btnFilter">切换 if 条件</button>
+            <button class="ctl" id="btnShuffle">换一组数值</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 事件 ============ -->
+  <section class="sec" id="event">
+    <div class="sec-head">
+      <span class="sec-num">04 / EVENTS</span>
+      <h2>点到的，正是你画的那一个</h2>
+      <p>基于 vislite 的区域命中检测，回调里直接拿到 <code>id</code>、<code>x</code>、<code>y</code>。循环出来的元素也能精确区分 —— 这正是 <code>id</code> 存在的意义。</p>
+    </div>
+
+    <div class="split split-wide" style="margin-top:34px">
+      <div>
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">event.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>template: [{
+    for: _this =&gt; _this.data.xs,
+    name: "circle",
+    attr: { type: "full", cx: ..., cy: ..., radius: ... },
+    event: {
+        // 可用事件：click、dblclick、mousemove
+        click(event) {
+            /**
+             * event.event  事件名，比如 "click"
+             * event.x      相对画布左上角的横坐标
+             * event.y      相对画布左上角的纵坐标
+             * event.id     元素唯一标志（v1.1.0）
+             * event.$index for 序号，没有 for 时为 -1（v1.2.0）
+             * event.$value for 当前项（v1.2.0）
+             * event.key    模板里设置的 key（v1.2.0）
+             */
+            console.log(event)
+        }
+    }
+}]
+
+// 也可以给整块画布注册全局事件（v1.1.0）
+new Canvas({
+    event: {
+        click(event) { console.log(event) }
+    },
+    ...
+})</code></pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="demo">
+          <div class="demo-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="label">demo · hit test</span>
+            <span class="spacer"></span>
+            <span class="tag">click me</span>
+          </div>
+          <div class="stage" style="--h:238px">
+            <div class="cv" id="demoEvent"></div>
+            <span class="hint">点击任意圆点 → 下方实时输出事件对象</span>
+          </div>
+          <pre class="log" id="eventLog"><span class="n">// 事件对象会出现在这里</span></pre>
+        </div>
+
+        <div class="table-wrap" style="margin-top:22px">
+          <table class="compact">
+            <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>event.event</code></td><td class="ty">string</td><td>事件名，如 <code>"click"</code></td></tr>
+              <tr><td><code>event.x</code></td><td class="ty">number</td><td>相对画布左上角的横坐标</td></tr>
+              <tr><td><code>event.y</code></td><td class="ty">number</td><td>相对画布左上角的纵坐标</td></tr>
+              <tr><td><code>event.id</code></td><td class="ty">string</td><td>元素唯一标志，形如 <code>id-0for2</code>，可回溯循环序号</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 动画 ============ -->
+  <section class="sec" id="animate">
+    <div class="sec-head">
+      <span class="sec-num">05 / ANIMATION</span>
+      <h2>改数据，而不是改动画</h2>
+      <p>属性按声明类型自动补间：<code>number</code> 走数值插值，<code>color</code> 走 RGBA 插值。你只负责把新值写进 <code>data</code>，过渡交给 <code>time</code>。同一时间只有一段动画在跑，中途改数据会平滑接续。</p>
+    </div>
+
+    <div class="demo" style="margin-top:34px">
+      <div class="demo-head">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="label">demo · tween</span>
+        <span class="spacer"></span>
+        <span class="tag">time</span>
+      </div>
+      <div class="stage" style="--h:300px;--h-sm:230px">
+        <div class="cv" id="demoAnim"></div>
+        <span class="hint">位置、半径、颜色同时补间</span>
+      </div>
+      <div class="controls">
+        <button class="ctl primary" id="btnSwap">切换状态</button>
+        <label class="ctl-range" for="timeRange">
+          time
+          <input type="range" id="timeRange" min="120" max="1600" step="40" value="800">
+          <b id="timeValue" style="color:#9df4dd">800</b>ms
+        </label>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:24px">
+      <div class="code">
+        <div class="code-head"><span class="lang">js</span><span class="file">tween.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+        <pre><code>// 具有 color 类型的属性会做颜色补间
+Canvas.defineElement("disc", function (attr) {
+    this.painter
+        .config({ fillStyle: attr.fill })
+        .fillCircle(attr.cx, attr.cy, attr.radius)
+}, {
+    cx:     { type: "number" },
+    cy:     { type: "number" },
+    radius: { type: "number" },
+    fill:   { type: "color" }
+})
+
+let canvas = new Canvas({
+    el: document.getElementById("root"),
+    time: 800,                     // 补间时长，可随时改
+    data: { swapped: false },
+    template: [{
+        name: "disc",
+        attr: {
+            cx:     _this =&gt; _this.data.swapped ? _this.width * .72 : _this.width * .28,
+            cy:     _this =&gt; _this.height / 2,
+            radius: _this =&gt; _this.data.swapped ? 66 : 42,
+            fill:   _this =&gt; _this.data.swapped ? "#c8d2ff" : "#7c8dff"
+        }
+    }]
+})
+
+// 换状态：所有属性一起过渡
+canvas.setData({ swapped: true })
+
+// 下一次动画的时长
+canvas.time = 300</code></pre>
+      </div>
+
+      <div class="table-wrap" style="margin-top:22px">
+        <table class="compact">
+          <thead><tr><th>补间类型</th><th>适用属性</th></tr></thead>
+          <tbody>
+            <tr><td><code>number</code></td><td>坐标、半径、宽高、角度等数值</td></tr>
+            <tr><td><code>color</code></td><td>颜色字符串，按 RGBA 通道插值</td></tr>
+            <tr><td>不声明 type</td><td>直接取新值，不参与补间</td></tr>
+            <tr><td><code>defineType()</code></td><td>自定义插值规则，如点集、矩阵</td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin:14px">
+          <span class="k">NOTE</span>
+          <div><code>time &lt;= 0</code> 时直接跳到终态，不做过渡。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 内置图形 ============ -->
+  <section class="sec" id="shapes">
+    <div class="sec-head">
+      <span class="sec-num">06 / SHAPES</span>
+      <h2>四种内置图形，覆盖大多数场景</h2>
+      <p>每个图形都通过 <code>type</code> 选择绘制方式：<code>fill</code> 填充、<code>stroke</code> 描边、<code>full</code> 填充加描边。下面的画布由四个元素拼成，标签本身也是 <code>text</code> 元素。</p>
+    </div>
+
+    <div class="demo" style="margin-top:34px">
+      <div class="demo-head">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="label">demo · shapes</span>
+        <span class="spacer"></span>
+        <span class="tag">arc / circle / rect / text</span>
+      </div>
+      <div class="stage" style="--h:340px;--h-sm:280px">
+        <div class="cv" id="demoShapes"></div>
+      </div>
+    </div>
+
+    <div class="shape-grid">
+      <div class="shape">
+        <h4>arc <span>圆弧 / 环形</span></h4>
+        <p class="desc">环形扇区，内半径 <code>r1</code>、外半径 <code>r2</code>、起始角与张角。角度按<b>弧度</b>计，与 canvas 原生 <code>arc</code> 一致。</p>
+        <div class="table-wrap" style="margin-top:10px">
+          <table class="compact">
+            <thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>type</code></td><td class="ty">any</td><td>fill / stroke / full</td></tr>
+              <tr><td><code>cx</code> <code>cy</code></td><td class="ty">number</td><td>圆心坐标</td></tr>
+              <tr><td><code>r1</code> <code>r2</code></td><td class="ty">number</td><td>内 / 外半径</td></tr>
+              <tr><td><code>beginDeg</code></td><td class="ty">number</td><td>起始角（弧度）</td></tr>
+              <tr><td><code>deg</code></td><td class="ty">number</td><td>张角（弧度）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="shape">
+        <h4>circle <span>圆</span></h4>
+        <p class="desc">最常用的图元，散点、气泡、节点都可以用它。</p>
+        <div class="table-wrap" style="margin-top:10px">
+          <table class="compact">
+            <thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>type</code></td><td class="ty">any</td><td>fill / stroke / full</td></tr>
+              <tr><td><code>cx</code> <code>cy</code></td><td class="ty">number</td><td>圆心坐标</td></tr>
+              <tr><td><code>radius</code></td><td class="ty">number</td><td>半径</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="shape">
+        <h4>rect <span>矩形</span></h4>
+        <p class="desc">配合 <code>rectRadius</code> 配置可以画圆角卡片、柱状图。</p>
+        <div class="table-wrap" style="margin-top:10px">
+          <table class="compact">
+            <thead><tr><th>属性</th><th>类型</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td><code>type</code></td><td class="ty">any</td><td>fill / stroke / full</td></tr>
+              <tr><td><code>x</code> <code>y</code></td><td class="ty">number</td><td>左上角坐标</td></tr>
+              <tr><td><code>width</code> <code>height</code></td><td class="ty">number</td><td>宽 / 高</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="shape">
+        <h4>text <span>文字</span></h4>
+        <p class="desc">单行文字，或指定 <code>width</code> 后自动换行的多行文字。</p>
+        <div class="table-wrap" style="margin-top:10px">
+          <table class="compact">
+            <thead><tr><th>属性</th><th>类型</th><th>默认</th></tr></thead>
+            <tbody>
+              <tr><td><code>type</code> <code>text</code></td><td class="ty">any</td><td>必填</td></tr>
+              <tr><td><code>x</code> <code>y</code></td><td class="ty">number</td><td>必填</td></tr>
+              <tr><td><code>deg</code></td><td class="ty">number</td><td>0</td></tr>
+              <tr><td><code>width</code></td><td class="ty">number</td><td>-1</td></tr>
+              <tr><td><code>lineHeight</code></td><td class="ty">number</td><td>1.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <span class="k">UNIT</span>
+      <div>注意单位：<code>arc</code> 的 <code>beginDeg</code> / <code>deg</code> 是 <b>弧度</b>（π ≈ 3.14 表示 180°）；而 <code>text</code> 的 <code>deg</code>、画笔的 <code>rotate()</code> 同样是弧度。</div>
+    </div>
+
+    <div class="note">
+      <span class="k">TIP</span>
+      <div>文字对齐、字号、字重等通过 <code>config</code> 控制：<code>textAlign</code>、<code>textBaseline</code>、<code>fontSize</code>、<code>fontFamily</code>、<code>fontWeight</code>、<code>fontStyle</code>。</div>
+    </div>
+  </section>
+
+  <!-- ============ 07 自定义图形 ============ -->
+  <section class="sec" id="custom">
+    <div class="sec-head">
+      <span class="sec-num">07 / DEFINE ELEMENT</span>
+      <h2>画不出来的，自己定义</h2>
+      <p>内置图形不够用时，用 <code>Canvas.defineElement()</code> 注册一个。它拿到的是<strong>已经算好的属性值</strong>，你只管用画笔把它们变成像素。</p>
+    </div>
+
+    <div class="split split-wide" style="margin-top:34px">
+      <div>
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">define-element.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>Canvas.defineElement(name, draw, attr)
+
+// name  元素名，模板里用 name 引用
+// draw  function(attr, deep) { this.painter... }
+// attr  属性声明：type 决定是否参与补间，default 为缺省值
+
+Canvas.defineElement("star", function (attr, deep) {
+    let p = this.painter
+    let base = (attr.rotate || 0) - 90
+
+    p.config({ fillStyle: "rgba(124,141,255,.78)" })
+    p.beginPath()
+    for (let i = 0; i &lt; 10; i++) {
+        let ang = (base + i * 36) * Math.PI / 180
+        let rad = i % 2 ? attr.radius * .44 : attr.radius
+        let x = attr.cx + Math.cos(ang) * rad
+        let y = attr.cy + Math.sin(ang) * rad
+        p.lineTo(x, y)
+    }
+    p.closePath().fill()
+}, {
+    cx:     { type: "number" },
+    cy:     { type: "number" },
+    radius: { type: "number" },
+    rotate: { type: "number" }
+})</code></pre>
+        </div>
+
+      </div>
+
+      <div>
+        <div class="demo">
+          <div class="demo-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="label">demo · custom element</span>
+            <span class="spacer"></span>
+            <span class="tag">star</span>
+          </div>
+          <div class="stage" style="--h:300px">
+            <div class="cv" id="demoCustom"></div>
+            <span class="hint">点击星星 → 旋转 72°（rotate 自动补间）</span>
+          </div>
+          <div class="demo-foot">rotate = <b id="starRotate">0</b>°</div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:22px">
+          <table class="compact">
+            <thead><tr><th>attr 声明</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td>不设置 <code>type</code></td><td>不参与补间，直接取新值</td></tr>
+              <tr><td><code>type: "number"</code></td><td>数值补间</td></tr>
+              <tr><td><code>type: "color"</code></td><td>颜色补间</td></tr>
+              <tr><td><code>type: "自定义名"</code></td><td>由 <code>defineType</code> 注册的规则</td></tr>
+              <tr><td><code>default</code></td><td>缺省值；不写即为必填，未赋值会在控制台报错</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 自定义类型 ============ -->
+  <section class="sec" id="customType">
+    <div class="sec-head">
+      <span class="sec-num">08 / DEFINE TYPE</span>
+      <h2>连补间规则也能自定义</h2>
+      <p>属性值不只可以是数字和颜色。用 <code>Canvas.defineType()</code> 注册一个类型，返回「给定进度 <code>deep</code>，取此刻的值」的函数，点集、矩阵、极坐标都能平滑过渡。<span class="badge">v1.1.0</span></p>
+    </div>
+
+    <div class="split split-wide" style="margin-top:34px">
+      <div>
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">define-type.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>Canvas.defineType(name, function (newValue, oldValue) {
+    // 返回一个接收 deep（0-1）并返回此刻值的函数
+    return (deep) =&gt; ...
+})
+
+// 点集补间：逐点插值
+Canvas.defineType("pointList", function (newValue, oldValue) {
+    return function (deep) {
+        let out = []
+        for (let i = 0; i &lt; newValue.length; i++) {
+            out.push([
+                (newValue[i][0] - oldValue[i][0]) * deep + oldValue[i][0],
+                (newValue[i][1] - oldValue[i][1]) * deep + oldValue[i][1]
+            ])
+        }
+        return out
+    }
+})
+
+Canvas.defineElement("polyline", function (attr) {
+    let p = this.painter
+    p.beginPath()
+    attr.points.forEach((pt, i) =&gt; {
+        i ? p.lineTo(pt[0], pt[1]) : p.moveTo(pt[0], pt[1])
+    })
+    p.closePath().stroke()
+}, {
+    points: { type: "pointList" }
+})</code></pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="demo">
+          <div class="demo-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="label">demo · custom type</span>
+            <span class="spacer"></span>
+            <span class="tag">pointList</span>
+          </div>
+          <div class="stage" style="--h:300px">
+            <div class="cv" id="demoType"></div>
+            <span class="hint">每条边都在插值，而不是瞬间跳变</span>
+          </div>
+          <div class="controls">
+            <button class="ctl primary" id="btnPoly">换一组顶点</button>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="k">WHY</span>
+          <div>没有 <code>defineType</code> 时，数组或对象类型的属性只能「瞬切」；有了它，任意数据结构都能拥有过渡动画。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 滴答轮询 ============ -->
+  <section class="sec" id="dida">
+    <div class="sec-head">
+      <span class="sec-num">09 / TICK LOOP</span>
+      <h2>需要每帧变化？用滴答轮询</h2>
+      <p>过渡动画是一次性的：从旧值走到新值。而 <code>startDida()</code> 是持续的循环，绘制函数会拿到 <code>deep</code>（0-1 循环进度），适合波纹、呼吸、粒子这类自己会动的图形。<span class="badge">v1.1.0</span></p>
+    </div>
+
+    <div class="split split-wide" style="margin-top:34px">
+      <div>
+        <div class="code">
+          <div class="code-head"><span class="lang">js</span><span class="file">dida.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+          <pre><code>Canvas.defineElement("ripple", function (attr, deep) {
+    let p = this.painter
+    let cx = this.width / 2, cy = this.height / 2
+    let maxR = Math.min(this.width, this.height) / 2 - 30
+
+    for (let i = 0; i &lt; 4; i++) {
+        let d = (deep + i / 4) % 1      // 错开相位的四圈波纹
+        p.config({
+            strokeStyle: "rgba(124,141,255," + (1 - d) * .55 + ")",
+            lineWidth: 2
+        })
+        p.strokeCircle(cx, cy, 20 + d * maxR)
+    }
+}, {})
+
+let canvas = new Canvas({
+    el: document.getElementById("root"),
+    template: [{ name: "ripple", attr: {} }]
+})
+
+canvas.startDida(2200)    // 一轮 2200ms，循环往复
+canvas.stopDida()         // 停止</code></pre>
+        </div>
+        <div class="note">
+          <span class="k">NOTE</span>
+          <div><code>deep</code> 是滴答轮询的进度，和过渡动画的进度是两条独立的线，别混用。</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="demo">
+          <div class="demo-head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="label">demo · dida</span>
+            <span class="spacer"></span>
+            <span class="tag">startDida</span>
+          </div>
+          <div class="stage" style="--h:280px">
+            <div class="cv" id="demoDida"></div>
+            <span class="hint">四圈波纹共用同一个 deep，相位错开 1/4</span>
+          </div>
+          <div class="controls">
+            <button class="ctl primary" id="btnDidaStart">继续</button>
+            <button class="ctl" id="btnDidaStop">停止</button>
+            <span class="ctl-range">startDida(2200)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 API ============ -->
+  <section class="sec" id="api">
+    <div class="sec-head">
+      <span class="sec-num">10 / API</span>
+      <h2>参考手册</h2>
+      <p>所有入口加起来只有这些：一个构造函数、一棵模板、若干实例成员，以及两个静态方法。</p>
+    </div>
+
+    <div class="api-block">
+      <h3><code>new Canvas(option)</code></h3>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>el</code><span class="req">必填</span></td><td class="ty">HTMLElement</td><td>渲染容器。内部会创建一个 canvas 并铺满它，容器需有尺寸。</td></tr>
+            <tr><td><code>template</code><span class="req">必填</span></td><td class="ty">Array</td><td>视图模板，见下表。</td></tr>
+            <tr><td><code>data</code></td><td class="ty">Object</td><td>数据源，模板内通过 <code>this.data</code> 读取。</td></tr>
+            <tr><td><code>time</code></td><td class="ty">number</td><td>动画时长（ms），默认 <code>500</code>；<code>0</code> 或负数表示直接到终态。</td></tr>
+            <tr><td><code>lifecycle</code></td><td class="ty">Object</td><td>生命周期钩子，目前提供 <code>resized</code>（画布尺寸变化后触发）。</td></tr>
+            <tr><td><code>event</code></td><td class="ty">Object</td><td>全局事件，<code>click</code> / <code>dblclick</code> / <code>mousemove</code>。<span class="badge">v1.1.0</span></td></tr>
+            <tr><td><code>onError</code></td><td class="ty">Function</td><td>模板/绘制错误回调 <code>(error, { stage, id, name })</code>；不设置时走 <code>console.error</code>。<span class="badge">v1.2.0</span></td></tr>
+            <tr><td><code>region</code></td><td class="ty">boolean</td><td>是否启用区域画布（元素命中检测），默认 <code>true</code>；设为 <code>false</code> 可省一块画布，但元素事件失效。<span class="badge">v1.2.0</span></td></tr>
+            <tr><td><code>scale</code></td><td class="ty">number</td><td>画布缩放比例，默认 <code>2</code>，用于高清屏。<span class="badge">v1.2.0</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="api-block">
+      <h3><code>template</code> 项</h3>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>name</code><span class="req">必填</span></td><td class="ty">string</td><td>元素名，内置的 <code>arc</code> / <code>circle</code> / <code>rect</code> / <code>text</code>，或自定义注册的名字。</td></tr>
+            <tr><td><code>attr</code></td><td class="ty">Object</td><td>元素属性，值可以是常量，也可以是 <code>_this =&gt; value</code>。必填属性由元素定义决定。</td></tr>
+            <tr><td><code>config</code></td><td class="ty">Object</td><td>画笔配置，同 vislite CanvasConfig；值同样可以是函数。</td></tr>
+            <tr><td><code>for</code></td><td class="ty">Array / Function</td><td>循环指令，注入 <code>$value</code>、<code>$index</code>。</td></tr>
+            <tr><td><code>if</code></td><td class="ty">boolean / Function</td><td>条件渲染，为假时跳过该元素。</td></tr>
+            <tr><td><code>key</code></td><td class="ty">string / number / Function</td><td>元素身份标识，配合 <code>for</code> 使用；列表增删/排序时补间连续，重复 key 会报 <code>DUPLICATE_KEY</code>。<span class="badge">v1.2.0</span></td></tr>
+            <tr><td><code>event</code></td><td class="ty">Object</td><td>元素事件：<code>click</code>、<code>dblclick</code>、<code>mousemove</code>。</td></tr>
+            <tr><td><code>children</code></td><td class="ty">Array</td><td>子元素，作用域继承，可用 <code>$parent</code> 回溯。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="api-block">
+      <h3><code>canvas</code> 实例</h3>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>成员</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>painter</code></td><td class="ty">Canvas</td><td>vislite 画笔，与画布共用一套 API，只读。</td></tr>
+            <tr><td><code>width</code> / <code>height</code></td><td class="ty">number</td><td>画布宽高，只读。</td></tr>
+            <tr><td><code>sized</code></td><td class="ty">boolean</td><td>是否完成画布初始化，只读。</td></tr>
+            <tr><td><code>time</code></td><td class="ty">number</td><td>当前动画时长，可写，用于控制下一次动画。</td></tr>
+            <tr><td><code>data</code></td><td class="ty">Object</td><td>数据，只读。</td></tr>
+            <tr><td><code>setData(data)</code></td><td class="ty">method</td><td>设置数据并触发重绘；同一轮内多次调用会合并，返回实例。</td></tr>
+            <tr><td><code>startDida(time)</code></td><td class="ty">method</td><td>开启滴答轮询动画，<code>time</code> 默认 <code>500</code>。</td></tr>
+            <tr><td><code>stopDida()</code></td><td class="ty">method</td><td>停止滴答轮询动画，返回实例。</td></tr>
+            <tr><td><code>destroy()</code></td><td class="ty">method</td><td>销毁实例：停止补间与滴答、解绑事件、移除画布、还原容器 <code>overflow</code>；之后调用其它方法都是安全空操作。<span class="badge">v1.2.0</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="api-block">
+      <h3>静态方法</h3>
+      <div class="table-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>方法</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>Canvas.defineElement(name, draw, attr)</code></td><td>注册图形。<code>draw(attr, deep)</code> 中的 <code>this</code> 为画布实例。</td></tr>
+            <tr><td><code>Canvas.defineType(name, factory)</code></td><td>注册补间类型。<code>factory(newValue, oldValue)</code> 返回 <code>deep =&gt; value</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="api-block">
+      <h3>生命周期</h3>
+      <div class="code" style="margin-top:14px">
+        <div class="code-head"><span class="lang">js</span><span class="file">lifecycle.js</span><span class="spacer"></span><button class="copy">复制</button></div>
+        <pre><code>new Canvas({
+    el: document.getElementById("root"),
+    lifecycle: {
+        // 画布尺寸变化后触发，this 指向画布实例
+        resized() {
+            console.log(this.width, this.height, this.sized)
+        }
+    },
+    template: [...]
+})</code></pre>
+      </div>
+      <div class="note tip">
+        <span class="k">RESIZE</span>
+        <div>容器尺寸变化由 <code>ResizeObserver</code> 监听并自动重绘；若浏览器不支持该接口，会退化为初始渲染一次。</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="left">
+      <span class="foot-brand">
+        <svg viewBox="0 0 32 32" role="img" aria-label="@vislite/canvas">
+          <defs>
+            <linearGradient id="footGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7d8cff"/>
+              <stop offset="0.5" stop-color="#3b50f0"/>
+              <stop offset="1" stop-color="#1731c9"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="32" height="32" rx="8" fill="url(#footGrad)"/>
+          <polyline points="9,21.6 14.6,14.4 20,18.4 24.4,9.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92"/>
+          <circle cx="24.4" cy="9.6" r="2.4" fill="#ffffff"/>
+        </svg>
+        <b>@vislite/canvas</b>
+      </span>
+      <span>MIT License · Copyright (c) <a href="https://zxl20070701.github.io/notebook/home.html" target="_blank" rel="noopener">zxl20070701</a> — 走一步，再走一步</span>
+    </div>
+    <div class="right">
+      <a href="https://github.com/oi-contrib/vislite-plugin-canvas" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://gitee.com/oi-contrib/vislite-plugin-canvas" target="_blank" rel="noopener">Gitee</a>
+      <a href="https://www.npmjs.com/package/@vislite/canvas" target="_blank" rel="noopener">npm</a>
+      <a href="../CHANGELOG">CHANGELOG</a>
+      <a href="#top">TOP ↑</a>
+    </div>
+  </footer>
+
+</main>
+
+<button class="totop" id="totop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
+
+<script src="assets/js/vendor-loader.js"></script>
+<script src="../dist/canvas.js"></script>
+<script src="assets/js/palette.js"></script>
+<script src="assets/js/code.js"></script>
+<script src="assets/js/demos.js"></script>
+<script src="assets/js/ui.js"></script>
+</body>
+</html>

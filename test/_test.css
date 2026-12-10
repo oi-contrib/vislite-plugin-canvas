@@ -1,0 +1,50 @@
+body {
+    margin: 0;
+    padding: 0 0 24px;
+    font: 14px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #24292f;
+    background: #fff;
+}
+
+h1 {
+    margin: 16px 12px 6px;
+    font-size: 16px;
+}
+
+p.tip {
+    margin: 0 12px 12px;
+    color: #6e7781;
+    font-size: 13px;
+}
+
+#result {
+    position: fixed;
+    right: 12px;
+    top: 12px;
+    max-width: 44vw;
+    max-height: 88vh;
+    overflow: auto;
+    padding: 12px 14px;
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    background: #f6f8fa;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#result.pass {
+    border-color: #2da44e;
+    background: #f0fff4;
+}
+
+#result.fail {
+    border-color: #cf222e;
+    background: #fff5f5;
+}
+
+canvas {
+    display: block;
+}

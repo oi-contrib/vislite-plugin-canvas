@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>destroy 生命周期</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>destroy 生命周期</h1>
+    <p class="tip">新增：<code>destroy()</code> 停止补间/滴答、解绑事件、移除画布并还原容器 overflow；销毁后再调用各方法是安全空操作。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px dashed #ddd;overflow:auto"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var ticks = 0
+
+        Canvas.defineElement("tick", function () {
+            ticks++
+        }, {})
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                template: [{ name: "tick" }]
+            })
+
+            canvas.setData({})
+            canvas.startDida(100)
+
+            setTimeout(function () {
+                T.ok("销毁前滴答在跑", ticks > 1, ticks)
+                T.ok("容器 overflow 被隐藏", root.style.overflow === "hidden", root.style.overflow)
+
+                var beforeDestroy = ticks
+                T.ok("destroy 返回实例", canvas.destroy() === canvas)
+                T.ok("画布已从 DOM 移除", root.querySelectorAll("canvas").length === 0)
+                T.ok("overflow 还原为原值", root.style.overflow === "auto", root.style.overflow)
+
+                setTimeout(function () {
+                    T.ok("销毁后滴答停止", ticks === beforeDestroy, { before: beforeDestroy, after: ticks })
+
+                    var safe = true
+                    try {
+                        canvas.setData({ x: 1 })
+                        canvas.startDida()
+                        canvas.stopDida()
+                        canvas.destroy()
+                    } catch (error) {
+                        safe = false
+                    }
+                    T.ok("销毁后调用安全", safe)
+                }, 400)
+            }, 350)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

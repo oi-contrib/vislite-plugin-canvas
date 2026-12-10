@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>region / scale</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>region / scale</h1>
+    <p class="tip">新增：<code>option.scale</code> 与 <code>option.region</code> 透传给 VISLite。关闭 region 后元素事件失效，但全局事件仍可用。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="root2" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var root2 = document.getElementById("root2")
+        var elementClicks = 0
+        var globalClicks = 0
+
+        try {
+            var canvas = new Canvas({
+                el: root,
+                time: 0,
+                scale: 1,
+                template: [{
+                    name: "rect",
+                    attr: { type: "fill", x: 0, y: 0, width: 100, height: 100 },
+                    config: { fillStyle: "red" }
+                }]
+            })
+
+            canvas.setData({})
+
+            setTimeout(function () {
+                var view = root.querySelector("canvas")
+                T.ok("scale: 1 时画布物理宽度等于容器宽度", view.width === 200, view.width)
+                var p = T.pixel(root, 50, 50, 1)
+                T.ok("scale: 1 时绘制正常", p[0] > 200 && p[3] > 200, p)
+            }, 120)
+
+            var canvas2 = new Canvas({
+                el: root2,
+                time: 0,
+                region: false,
+                event: {
+                    click: function () {
+                        globalClicks++
+                    }
+                },
+                template: [{
+                    name: "rect",
+                    attr: { type: "fill", x: 0, y: 0, width: 200, height: 200 },
+                    config: { fillStyle: "red" },
+                    event: {
+                        click: function () {
+                            elementClicks++
+                        }
+                    }
+                }]
+            })
+
+            canvas2.setData({})
+
+            setTimeout(function () {
+                T.click(root2, 60, 60)
+
+                setTimeout(function () {
+                    T.ok("region: false 时元素事件不命中", elementClicks === 0, elementClicks)
+                    T.ok("region: false 时全局事件仍可用", globalClicks === 1, globalClicks)
+                }, 120)
+            }, 150)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>

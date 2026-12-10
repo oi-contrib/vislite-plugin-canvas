@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>0×0 容器</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>0×0 容器</h1>
+    <p class="tip">回归：<code>time: -1</code> + 0×0 容器时，deepback 里 <code>stop()</code> 未定义会抛 TypeError。</p>
+    <div id="root" style="width:0;height:0;overflow:hidden"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var errors = []
+
+        window.addEventListener("error", function (event) {
+            errors.push(event.message)
+        })
+
+        var canvas
+
+        try {
+            canvas = new Canvas({
+                el: root,
+                time: -1,
+                template: [{
+                    name: "rect",
+                    attr: { type: "fill", x: 0, y: 0, width: 10, height: 10 },
+                    config: { fillStyle: "red" }
+                }]
+            })
+
+            T.ok("0×0 时 width 为 0", canvas.width === 0, canvas.width)
+
+            canvas.setData({})
+            canvas.startDida(100)
+            canvas.setData({})
+        } catch (error) {
+            T.fail("构造/同步调用", error)
+        }
+
+        setTimeout(function () {
+            T.ok("没有未捕获异常", errors.length === 0, errors)
+            T.ok("startDida/stopDida 可用", canvas.stopDida() === canvas)
+            T.ok("0×0 下 setData 之后再次 stopDida 安全", canvas.setData({}) === canvas && canvas.stopDida() === canvas)
+        }, 200)
+    </script>
+</body>
+
+</html>

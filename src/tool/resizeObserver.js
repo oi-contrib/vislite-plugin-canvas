@@ -10,22 +10,29 @@ export default function (el, callback) {
         if (!observer) {
             observer = new ResizeObserver(entries => {
                 for (const entry of entries) {
-                    attrValueToCallback[(entry.target)._resize_observer_]()
+                    // 实例销毁后回调可能已被注销，这里要判空
+                    let cb = attrValueToCallback[(entry.target)._resize_observer_]
+                    if (cb) cb()
                 }
             })
         }
 
         uniqueid++
+        let id = uniqueid
 
-        el._resize_observer_ = uniqueid
-        attrValueToCallback[uniqueid] = callback
+        el._resize_observer_ = id
+        attrValueToCallback[id] = callback
 
         observer.observe(el)
 
         return function () {
-            if (observer) {
-                observer.unobserve(el)
-                delete attrValueToCallback[(el)._resize_observer_]
+            if (!observer) return
+
+            observer.unobserve(el)
+            delete attrValueToCallback[id]
+
+            if (el._resize_observer_ === id) {
+                el._resize_observer_ = undefined
             }
         }
 
@@ -33,6 +40,9 @@ export default function (el, callback) {
         callback()
 
         // 如果浏览器不支持此接口
-        console.error('ResizeObserver undefined!')
+        console.error("ResizeObserver undefined!")
+
+        // 保证调用方拿到的永远是一个可调用的注销函数
+        return function () { }
     }
 }

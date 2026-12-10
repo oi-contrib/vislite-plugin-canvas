@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>time: 0 与负数</title>
+    <link rel="stylesheet" href="./_test.css">
+    <script src="../dist/canvas.js"></script>
+    <script src="./_test.js"></script>
+</head>
+
+<body>
+    <h1>time: 0 与负数</h1>
+    <p class="tip">回归：1.1.0 里 <code>time: 0</code> 会被当成 500；且 time 小于等于 0 时不提交 render。</p>
+    <div id="root" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="root2" style="width:200px;height:200px;display:inline-block;margin:8px;border:1px solid #ddd"></div>
+    <div id="result">运行中…</div>
+
+    <script>
+        var root = document.getElementById("root")
+        var root2 = document.getElementById("root2")
+
+        var template = [{
+            name: "rect",
+            attr: { type: "fill", x: 0, y: 0, width: 200, height: 200 },
+            config: { fillStyle: "red" }
+        }]
+
+        try {
+            var canvas = new Canvas({ el: root, time: 0, template: template })
+
+            T.ok("time 为 0 时被保留", canvas.time === 0, canvas.time)
+            T.ok("setData 返回实例", canvas.setData({}) === canvas)
+
+            setTimeout(function () {
+                var p = T.pixel(root, 50, 50)
+                T.ok("time: 0 立即画到终态", p[0] > 200 && p[3] > 200, p)
+
+                var canvas2 = new Canvas({ el: root2, time: -1, template: template })
+                T.ok("time 为 -1 时被保留", canvas2.time === -1, canvas2.time)
+                canvas2.setData({})
+
+                setTimeout(function () {
+                    var q = T.pixel(root2, 50, 50)
+                    T.ok("time: -1 不抛错且画到终态", q[0] > 200 && q[3] > 200, q)
+                }, 80)
+            }, 80)
+        } catch (error) {
+            T.fail("构造/绘制", error)
+        }
+    </script>
+</body>
+
+</html>
